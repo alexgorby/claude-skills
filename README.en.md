@@ -12,7 +12,7 @@ The skills themselves are written in Ukrainian and are meant for Ukrainian text.
 | Plugin | Purpose |
 |---|---|
 | `ukrainian-tech-docs` | Technical documentation — a dispatcher and six skills: writing, language check, fact-checking, export, planning, multi-agent review. A work contract before writing, source discipline and uncertainty markers, living language, genre rules (HLD, LLD, ADR, technical specification (ТЗ), how-to and runbook, concept, reference, troubleshooting, postmortem, diagram, plan), questions to adjacent teams, export to .docx, .xlsx, .pdf or email. Inputs to prepare (in Ukrainian): [docs/ukrainian-tech-docs-inputs.md](docs/ukrainian-tech-docs-inputs.md); what each genre is and how to ask for it (in Ukrainian): [docs/ukrainian-tech-docs-genres.md](docs/ukrainian-tech-docs-genres.md) |
-| `ukrainian-fiction` | Fiction prose — a dispatcher and eight skills: writing, scene and chapter structure, scene ideas, audit and clean-up, reader test, book setup, character cards, continuity and world catalogues. Language without calques and AI clichés, orthography and euphony, sentence and paragraph, dialogue, scene and chapter structure, audit of a finished text. Also works for checking text that is already written, your own or generated. Book-specific rules (characters, glossary, lore, tone) are not part of the skill; they should come from a book profile |
+| `ukrainian-fiction` | Fiction prose — a dispatcher and nine skills: writing, scene and chapter structure, scene ideas, audit and clean-up, reader test, book setup, character cards, continuity and world catalogues, dialogue simulation with agents (Claude Code only). Language without calques and AI clichés, orthography and euphony, sentence and paragraph, dialogue, scene and chapter structure, audit of a finished text. Also works for checking text that is already written, your own or generated. Book-specific rules (characters, glossary, lore, tone) are not part of the skill; they should come from a book profile |
 
 ## Quick start
 
@@ -139,6 +139,7 @@ Each genre in detail and how to ask for it (in Ukrainian):
 | Read a chapter as a reader would | «Тест читача» *(reader test)*, «прожени главу очима читача» *(run the chapter past a reader)* |
 | Set up a book | «Налаштуй книгу» *(set up the book)*, «перевір профіль книги» *(check the book profile)* |
 | Create or check a character card | «Створи картку персонажа» *(create a character card)*, «згенеруй картку» *(generate a card)*, «перевір картку героя» *(check a character card)*, «звір картку з главами» *(check the card against the chapters)* |
+| Simulate a conversation between characters with agents (Claude Code only) | «Змоделюй розмову агентами» *(simulate the conversation with agents)*, «хай герої поговорять» *(let the characters talk)*, «гілки діалогу» *(dialogue branches)* |
 
 The audit returns a table of findings, not a rewritten text: the author
 decides what to change.
@@ -340,7 +341,7 @@ reader questions.
 
 ### ukrainian-fiction
 
-A dispatcher and eight skills: `write`, `scene`, `ideas`, `audit`, `reader`, `setup`, `characters`, `continuity`. The pack holds no book-specific rules: the book
+A dispatcher and nine skills: `write`, `scene`, `ideas`, `audit`, `reader`, `setup`, `characters`, `continuity`, `dialogue`. The pack holds no book-specific rules: the book
 profile gives them (voice canon, reference passages, glossary, fact canon).
 No profile — the skill says what is missing and invents nothing. Plot, turns
 and the characters' behaviour are the author's: the skill offers options with
@@ -359,6 +360,7 @@ confirmation, for one scene.
 | Setup (`setup`) | A wizard sets up the book profile and character cards step by step from the template; checks the book profile and edits nothing in it |
 | Character cards (`characters`) | One character's card: create it from the author's words; generate it with the author — the model drafts a psychological portrait for the author to recognise and proposes the rest; the summary shows separately what the author gave and what the model added, and the card is written only after the author approves; check a card against the template without editing; convert a card to the template |
 | Continuity (`continuity`) | Checks a chapter against earlier ones and against the state documents the book keeps: who knows what, body and belongings, time, world rules — a table of mismatches for the author's verdict. After a chapter changes, updates the timeline, character state and knowledge state in the form the book already uses. Builds and extends world catalogues, each entry checked against its source and logged. The character mode checks one card against every chapter the character appears in. Never edits chapter text |
+| Dialogue simulation (`dialogue`) | Each character is played by a separate agent that knows only what the character knows; a director keeps the conversation near the scene goal; several branches differ in one parameter; knowledge and language checks before the author reads the branches. Two modes: "variations" (branches in parallel in a workflow) and "exact result" (every line is checked and sent back between turns). Gives raw material for lines, does not write the scene. Claude Code with subagents only; in chat the skill says so and offers a dialogue review or a prompt for lines |
 
 *Example:* "does this sound like AI?" on a three-sentence passage — a ready
 image, a paired abstraction, a filter word and a Russian calque, each with a
@@ -498,8 +500,10 @@ plugins/
     skills/setup/                   book setup wizard, book profile check
     skills/characters/              character cards: create, generate, check, convert
     skills/continuity/              continuity between chapters, state, catalogues
+    skills/dialogue/                dialogue simulation with character agents
     shared/                         book profile, findings table, final pass, language, calques, orthography, sentence, dialogue, structure, character card, wizard, templates
-    agents/                         reader agent for reader
+    agents/                         reader agent for reader; character, director and knowledge checker for dialogue
+    workflows/                      dialogue simulation branches in parallel (dialogue, "variations" mode)
 build.ps1                           builds zips for manual upload, one per skill
 ```
 

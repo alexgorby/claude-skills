@@ -96,6 +96,36 @@
 - Логіка світу й сила (`scene-chapter.md`, С21) — з практики пропозицій будови
   (`ideas`, `scene`), не вимір; окремого джерела немає, дані книги в пункт не
   перенесено.
+- Симуляція діалогу агентами (`dialogue/SKILL.md`, агенти `dialogue-*`),
+  узято лише ідеї, текст власний:
+  creative-writing-skills, Apache 2.0,
+  [character-sim/SKILL.md](https://github.com/haowjy/creative-writing-skills/blob/8d39b73/skills/character-sim/SKILL.md) —
+  що дають персонажу на вході (момент історії, стосунки, емоційний тиск, що
+  знає і чого не знає; `dialogue/SKILL.md`, розд. 2, і шаблон брифу) і як він
+  говорить: з того, що знає, губиться і ухиляється, під тиском не називає свого
+  стану (`agents/dialogue-character.md`);
+  [character-sim.author-variant](https://github.com/haowjy/creative-writing-skills/blob/af85c36/agents/character-sim.author-variant) —
+  голос і стан героя як два окремі джерела (розд. 2, «Звідки брати дані»);
+  [writing-staffing/SKILL.md](https://github.com/haowjy/creative-writing-skills/blob/8d39b73/skills/writing-staffing/SKILL.md),
+  розділ `@character-sim` — від нього пакет відходить свідомо: там для
+  перевірки взаємодії героїв радять одну спільну симуляцію, тут на кожного
+  героя свій агент.
+  Claude-Book, MIT:
+  [state/template/knowledge.md](https://github.com/ThomasHoussin/Claude-Book/blob/3fdebbb/state/template/knowledge.md) —
+  стан знань: що відомо всім, окремим героям, нікому з героїв, знайдені
+  підказки (розд. 2; шаблон стану знань пакета — власний);
+  [character-reviewer.md](https://github.com/ThomasHoussin/Claude-Book/blob/3fdebbb/.claude/agents/character-reviewer.md),
+  «Knowledge Consistency Check», «Severity Classification» — перевірка знань
+  за присутністю на подіях і поділ на великі й малі вади
+  (`agents/dialogue-knowledge-checker.md`).
+  IBSEN: Director-Actor Agent Collaboration for Controllable and Interactive
+  Drama Script Generation, ACL 2024,
+  [aclanthology.org/2024.acl-long.88](https://aclanthology.org/2024.acl-long.88/) —
+  режисер, що веде агентів-акторів до мети сюжету й втручається, коли розмова
+  відхиляється (`agents/dialogue-director.md`); за анотацією, повного тексту
+  статті не читали. Власне: ізоляція знань архітектурою (окремий агент без
+  доступу до файлів), гілки з одним змінним параметром, межі гілок і ходів,
+  два режими й перевірка мови після перевірки знань.
 - Стандарт державної мови «Український правопис» (рішення Національної
   комісії зі стандартів державної мови № 47 від 01.03.2026, чинний з
   28.03.2026), текст на сайті комісії:

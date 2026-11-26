@@ -14,7 +14,7 @@
     {
       "name": "ukrainian-fiction",
       "source": "./plugins/ukrainian-fiction",
-      "description": "Ukrainian fiction prose: a dispatcher and eight skills (writing, scene and chapter structure, scene ideas, audit and clean-up, reader test, book setup, character cards, continuity and world catalogues); language without calques and AI clichés, orthography, sentence, dialogue"
+      "description": "Ukrainian fiction prose: a dispatcher and nine skills (writing, scene and chapter structure, scene ideas, audit and clean-up, reader test, book setup, character cards, continuity and world catalogues, dialogue simulation with character agents); language without calques and AI clichés, orthography, sentence, dialogue"
     }
   ]
 }
