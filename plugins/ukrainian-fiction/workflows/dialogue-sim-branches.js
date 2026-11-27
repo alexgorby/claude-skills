@@ -1,6 +1,6 @@
 export const meta = {
   name: 'dialogue-sim-branches',
-  description: 'Скіл dialogue пакета ukrainian-fiction, режим «варіації»: гілки діалогу паралельно, режисер після кожного ходу, перевірка знань після гілки',
+  description: 'Скіл dialogue пакета ukrainian-fiction, режим «варіації»: гілки діалогу паралельно, режисер після кожного ходу, перевірка знань героїв і вказівок режисера після гілки',
   phases: [{ title: 'Гілки' }, { title: 'Перевірка знань' }],
 }
 
@@ -11,7 +11,7 @@ export const meta = {
 //   participants: ['Ім'я1', 'Ім'я2'],          // 2–3 персонажі; порядок ходів — по колу
 //   packs: { 'Ім'я1': 'пакет: голос, стан, знання, прихована мета, тиск, словник', ... },
 //   knowledge: 'стан знань кожного учасника на момент історії (shared/templates/knowledge-state.md), текстом',
-//   facts: 'факти сцени з брифу: де лежать речі, хто де стоїть, що видно й чути', // бачить режисер
+//   facts: 'факти сцени з брифу: де лежать речі, хто де стоїть, що видно й чути', // бачать режисер і контролер знань
 //   maxTurns: 16,                               // жорстка межа ходів
 //   directorSeesGoals: false,                   // так вирішує автор (skills/dialogue/SKILL.md, розд. 1)
 //   branches: [                                 // гілки відрізняються одним параметром
@@ -86,7 +86,7 @@ async function runBranch(br) {
 async function checkBranch(res) {
   if (!res) return null
   const check = await agent(
-    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}`,
+    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}\n\nЩО БАЧИВ РЕЖИСЕР (з цим звір його вказівки):\nМЕТА СЦЕНИ: ${S.goal}\nСИТУАЦІЯ: ${S.situation}\nФАКТИ СЦЕНИ: ${S.facts || '(не задано)'}`,
     { agentType: 'ukrainian-fiction:dialogue-knowledge-checker', label: `${res.id}: перевірка знань`, phase: 'Перевірка знань' })
   return { ...res, knowledgeCheck: check }
 }
