@@ -74,6 +74,7 @@ async function runBranch(br) {
       `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}. Вказівка діє з наступного ходу названого персонажа. Подію, яку бачать чи чують усі присутні, адресуй «усім»: її отримає кожен персонаж на своєму наступному ході.`}\n\nПоверни рішення в полях decision, to, text.`,
       { agentType: 'ukrainian-fiction:dialogue-director', schema: DECISION, label: `${br.id}: режисер після ходу ${t}`, phase: 'Гілки' })
     if (!d) continue
+    if (d.decision === 'КІНЕЦЬ' && t < MAX && /меж/i.test(d.text || '')) { log(`${br.id} · хід ${t} · КІНЕЦЬ «межа» до межі — не прийнято`); continue }
     if (d.decision === 'КІНЕЦЬ') { end = d.text; break }
     if (d.decision === 'ВКАЗІВКА' && t < MAX) {
       const all = /^усім/i.test((d.to || '').trim())
