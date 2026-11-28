@@ -12,6 +12,7 @@ export const meta = {
 //   packs: { 'Ім'я1': 'пакет: голос, стан, знання, прихована мета, тиск, словник', ... },
 //   knowledge: 'стан знань кожного учасника на момент історії (shared/templates/knowledge-state.md), текстом',
 //   facts: 'факти сцени з брифу: де лежать речі, хто де стоїть, що видно й чути', // бачать режисер і контролер знань
+//   events: 'перелік «Що може статися» з брифу: події, які автор допускає', // бачать режисер і контролер знань
 //   maxTurns: 16,                               // жорстка межа ходів
 //   directorSeesGoals: false,                   // так вирішує автор (skills/dialogue/SKILL.md, розд. 1)
 //   branches: [                                 // гілки відрізняються одним параметром
@@ -67,7 +68,8 @@ async function runBranch(br) {
     proto.push({ kind: 'line', turn: t, who, line: r.line, action: r.action })
     log(`${br.id} · хід ${t} · ${who}`)
     const goals = S.directorSeesGoals ? `\n\nПРИХОВАНІ МЕТИ (не розкривай у вказівках):\n${order.map(n => `${n}: ${packs[n]}`).join('\n')}` : ''
-    const facts = S.facts ? `\n\nФАКТИ СЦЕНИ (вказівка не може їм суперечити):\n${S.facts}` : ''
+    const facts = (S.facts ? `\n\nФАКТИ СЦЕНИ (вказівка не може їм суперечити):\n${S.facts}` : '')
+      + (S.events ? `\n\nЩО МОЖЕ СТАТИСЯ (події лише звідси):\n${S.events}` : '\n\nЩО МОЖЕ СТАТИСЯ: переліку немає — подія лише з ситуації і фактів сцени.')
     const d = await agent(
       `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}. Вказівка діє з наступного ходу названого персонажа. Подію, яку бачать чи чують усі присутні, адресуй «усім»: її отримає кожен персонаж на своєму наступному ході.`}\n\nПоверни рішення в полях decision, to, text.`,
       { agentType: 'ukrainian-fiction:dialogue-director', schema: DECISION, label: `${br.id}: режисер після ходу ${t}`, phase: 'Гілки' })
@@ -86,7 +88,7 @@ async function runBranch(br) {
 async function checkBranch(res) {
   if (!res) return null
   const check = await agent(
-    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}\n\nЩО БАЧИВ РЕЖИСЕР (з цим звір його вказівки):\nМЕТА СЦЕНИ: ${S.goal}\nСИТУАЦІЯ: ${S.situation}\nФАКТИ СЦЕНИ: ${S.facts || '(не задано)'}`,
+    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}\n\nЩО БАЧИВ РЕЖИСЕР (з цим звір його вказівки):\nМЕТА СЦЕНИ: ${S.goal}\nСИТУАЦІЯ: ${S.situation}\nФАКТИ СЦЕНИ: ${S.facts || '(не задано)'}\nЩО МОЖЕ СТАТИСЯ: ${S.events || '(переліку немає)'}`,
     { agentType: 'ukrainian-fiction:dialogue-knowledge-checker', label: `${res.id}: перевірка знань`, phase: 'Перевірка знань' })
   return { ...res, knowledgeCheck: check }
 }
