@@ -69,11 +69,11 @@ async function runBranch(br) {
     const goals = S.directorSeesGoals ? `\n\nПРИХОВАНІ МЕТИ (не розкривай у вказівках):\n${order.map(n => `${n}: ${packs[n]}`).join('\n')}` : ''
     const facts = S.facts ? `\n\nФАКТИ СЦЕНИ (вказівка не може їм суперечити):\n${S.facts}` : ''
     const d = await agent(
-      `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}. Вказівка діє з наступного ходу названого персонажа. Подію, яку бачать чи чують усі присутні, адресуй «усім»: її отримає кожен персонаж на своєму наступному ході.\n\nПоверни рішення в полях decision, to, text.`,
+      `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}. Вказівка діє з наступного ходу названого персонажа. Подію, яку бачать чи чують усі присутні, адресуй «усім»: її отримає кожен персонаж на своєму наступному ході.`}\n\nПоверни рішення в полях decision, to, text.`,
       { agentType: 'ukrainian-fiction:dialogue-director', schema: DECISION, label: `${br.id}: режисер після ходу ${t}`, phase: 'Гілки' })
     if (!d) continue
     if (d.decision === 'КІНЕЦЬ') { end = d.text; break }
-    if (d.decision === 'ВКАЗІВКА') {
+    if (d.decision === 'ВКАЗІВКА' && t < MAX) {
       const all = /^усім/i.test((d.to || '').trim())
       const targets = all ? order : (packs[d.to] ? [d.to] : [])
       for (const n of targets) pending[n] = pending[n] ? `${pending[n]} ${d.text}` : d.text
