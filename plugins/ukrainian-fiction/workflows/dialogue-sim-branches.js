@@ -75,7 +75,7 @@ async function runBranch(br) {
     const dir = pending[who] || '—'
     delete pending[who]
     const r = await agent(
-      `ПАКЕТ ПЕРСОНАЖА: ${who}\n${packs[who]}\n\nСИТУАЦІЯ: ${S.situation}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto.filter(p => p.kind === 'line'))}\n\nВКАЗІВКА РЕЖИСЕРА: ${dir}\n\nПоверни репліку в полі line, дію в полі action.`,
+      `ПАКЕТ ПЕРСОНАЖА: ${who}\n${packs[who]}\n\nСИТУАЦІЯ: ${S.situation}${S.facts ? `\n\nФАКТИ СЦЕНИ (що видно й чути; дії їм не суперечать):\n${S.facts}` : ''}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto.filter(p => p.kind === 'line'))}\n\nВКАЗІВКА РЕЖИСЕРА: ${dir}\n\nПоверни репліку в полі line, дію в полі action.`,
       { agentType: 'ukrainian-fiction:dialogue-character', schema: LINE, label: `${br.id}: ${who}, хід ${t}`, phase: 'Гілки' })
     if (!r) { end = `хід ${t} не повернувся`; break }
     proto.push({ kind: 'line', turn: t, who, line: r.line, action: r.action })
@@ -87,7 +87,7 @@ async function runBranch(br) {
       `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}.`}\n\nПоверни рішення в полях decision, event, text.`,
       { agentType: 'ukrainian-fiction:dialogue-director', schema: DECISION, label: `${br.id}: режисер після ходу ${t}`, phase: 'Гілки' })
     if (!d) continue
-    if (d.decision === 'КІНЕЦЬ' && t < MAX && /меж/i.test(d.text || '')) { log(`${br.id} · хід ${t} · КІНЕЦЬ «межа» до межі — не прийнято`); continue }
+    if (d.decision === 'КІНЕЦЬ' && t < MAX && /меж|практично|майже/i.test(d.text || '')) { log(`${br.id} · хід ${t} · КІНЕЦЬ «${d.text}» до межі — не прийнято`); continue }
     if (d.decision === 'КІНЕЦЬ') { end = d.text; break }
     if (d.decision === 'ПОДІЯ' && t < MAX) {
       const n = Number(d.event)
