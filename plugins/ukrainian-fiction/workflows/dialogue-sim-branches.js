@@ -1,6 +1,6 @@
 export const meta = {
   name: 'dialogue-sim-branches',
-  description: 'Скіл dialogue пакета ukrainian-fiction, режим «варіації»: гілки діалогу паралельно, режисер після кожного ходу, перевірка знань героїв і вказівок режисера після гілки',
+  description: 'Скіл dialogue пакета ukrainian-fiction, режим «варіації»: гілки діалогу паралельно, режисер після кожного ходу вибирає подію з переліку автора, перевірка знань після гілки',
   phases: [{ title: 'Гілки' }, { title: 'Перевірка знань' }],
 }
 
@@ -12,7 +12,9 @@ export const meta = {
 //   packs: { 'Ім'я1': 'пакет: голос, стан, знання, прихована мета, тиск, словник', ... },
 //   knowledge: 'стан знань кожного учасника на момент історії (shared/templates/knowledge-state.md), текстом',
 //   facts: 'факти сцени з брифу: де лежать речі, хто де стоїть, що видно й чути', // бачать режисер і контролер знань
-//   events: 'перелік «Що може статися» з брифу: події, які автор допускає', // бачать режисер і контролер знань
+//   events: [                                   // перелік «Що може статися» з брифу; бачать режисер і контролер знань
+//     { all: 'що бачать і чують усі присутні', only: { who: 'Ім'я1', text: 'що чує чи бачить лише він' } }, // only — необов'язково
+//   ],
 //   maxTurns: 16,                               // жорстка межа ходів
 //   directorSeesGoals: false,                   // так вирішує автор (skills/dialogue/SKILL.md, розд. 1)
 //   branches: [                                 // гілки відрізняються одним параметром
@@ -20,6 +22,10 @@ export const meta = {
 //     ...
 //   ]
 // }
+//
+// Режисер не пише вказівок: він повертає ДАЛІ, номер події з переліку чи КІНЕЦЬ.
+// Текст події скрипт бере з брифу й сам розсилає: частину `all` — усім героям,
+// частину `only` — лише названому. Кожна подія — один раз.
 
 const LINE = {
   type: 'object',
@@ -32,21 +38,27 @@ const LINE = {
 const DECISION = {
   type: 'object',
   properties: {
-    decision: { type: 'string', enum: ['ДАЛІ', 'ВКАЗІВКА', 'КІНЕЦЬ'] },
-    to: { type: 'string', description: "ім'я персонажа; «усім» — подія, яку бачать чи чують усі присутні; або «—»" },
-    text: { type: 'string', description: 'вказівка одним реченням; для КІНЕЦЬ — мету досягнуто / не досягнуто і чому; або «—»' },
+    decision: { type: 'string', enum: ['ДАЛІ', 'ПОДІЯ', 'КІНЕЦЬ'] },
+    event: { type: 'integer', description: 'номер події з переліку для ПОДІЯ; інакше 0' },
+    text: { type: 'string', description: 'одним реченням: що в протоколі дало привід; для КІНЕЦЬ — мету досягнуто / не досягнуто і чому' },
   },
-  required: ['decision', 'to', 'text'],
+  required: ['decision', 'event', 'text'],
 }
 
 const S = args
 const MAX = S.maxTurns || 16
+const EVENTS = Array.isArray(S.events) ? S.events : []
+
+function eventsText(used) {
+  if (!EVENTS.length) return 'переліку немає — рішення лише ДАЛІ чи КІНЕЦЬ'
+  return EVENTS.map((e, i) => `${i + 1}. ${e.all}${e.only ? ` (лише ${e.only.who}: ${e.only.text})` : ''}${used.has(i + 1) ? ' — ВИКОРИСТАНО' : ''}`).join('\n')
+}
 
 function protoText(proto) {
   if (!proto.length) return '(порожній, ти починаєш розмову)'
   return proto.map(p => p.kind === 'line'
     ? `${p.turn}. ${p.who.toUpperCase()}: ${p.line}\n   (${p.action})`
-    : `   [Вказівка режисера, ${p.to}: ${p.text}]`).join('\n')
+    : `   [Подія, ${p.to}: ${p.text}]`).join('\n')
 }
 
 async function runBranch(br) {
@@ -55,6 +67,7 @@ async function runBranch(br) {
   let idx = Math.max(0, order.indexOf(br.starter || order[0]))
   const proto = []
   const pending = {}
+  const used = new Set()
   let end = null
   for (let t = 1; t <= MAX; t++) {
     const who = order[idx % order.length]
@@ -67,20 +80,27 @@ async function runBranch(br) {
     if (!r) { end = `хід ${t} не повернувся`; break }
     proto.push({ kind: 'line', turn: t, who, line: r.line, action: r.action })
     log(`${br.id} · хід ${t} · ${who}`)
-    const goals = S.directorSeesGoals ? `\n\nПРИХОВАНІ МЕТИ (не розкривай у вказівках):\n${order.map(n => `${n}: ${packs[n]}`).join('\n')}` : ''
-    const facts = (S.facts ? `\n\nФАКТИ СЦЕНИ (вказівка не може їм суперечити):\n${S.facts}` : '')
-      + (S.events ? `\n\nЩО МОЖЕ СТАТИСЯ (події лише звідси):\n${S.events}` : '\n\nЩО МОЖЕ СТАТИСЯ: переліку немає — подія лише з ситуації і фактів сцени.')
+    const goals = S.directorSeesGoals ? `\n\nПРИХОВАНІ МЕТИ (вибір події їх не розкриває):\n${order.map(n => `${n}: ${packs[n]}`).join('\n')}` : ''
+    const facts = (S.facts ? `\n\nФАКТИ СЦЕНИ:\n${S.facts}` : '')
+      + `\n\nЩО МОЖЕ СТАТИСЯ (номери подій):\n${eventsText(used)}`
     const d = await agent(
-      `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}. Вказівка діє з наступного ходу названого персонажа. Подію, яку бачать чи чують усі присутні, адресуй «усім»: її отримає кожен персонаж на своєму наступному ході.`}\n\nПоверни рішення в полях decision, to, text.`,
+      `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}.`}\n\nПоверни рішення в полях decision, event, text.`,
       { agentType: 'ukrainian-fiction:dialogue-director', schema: DECISION, label: `${br.id}: режисер після ходу ${t}`, phase: 'Гілки' })
     if (!d) continue
     if (d.decision === 'КІНЕЦЬ' && t < MAX && /меж/i.test(d.text || '')) { log(`${br.id} · хід ${t} · КІНЕЦЬ «межа» до межі — не прийнято`); continue }
     if (d.decision === 'КІНЕЦЬ') { end = d.text; break }
-    if (d.decision === 'ВКАЗІВКА' && t < MAX) {
-      const all = /^усім/i.test((d.to || '').trim())
-      const targets = all ? order : (packs[d.to] ? [d.to] : [])
-      for (const n of targets) pending[n] = pending[n] ? `${pending[n]} ${d.text}` : d.text
-      if (targets.length) proto.push({ kind: 'direction', to: all ? 'усім' : d.to, text: d.text })
+    if (d.decision === 'ПОДІЯ' && t < MAX) {
+      const n = Number(d.event)
+      const e = EVENTS[n - 1]
+      if (!e || used.has(n)) { log(`${br.id} · хід ${t} · подія ${n} не прийнята (немає чи вже була)`); continue }
+      used.add(n)
+      const add = (name, text) => { pending[name] = pending[name] ? `${pending[name]} ${text}` : text }
+      for (const name of order) add(name, e.all)
+      proto.push({ kind: 'direction', to: 'усім', text: `${n}. ${e.all}` })
+      if (e.only && packs[e.only.who]) {
+        add(e.only.who, e.only.text)
+        proto.push({ kind: 'direction', to: `лише ${e.only.who}`, text: `${n}. ${e.only.text}` })
+      }
     }
   }
   return { id: br.id, label: br.label, end: end || 'межу ходів досягнуто', protocol: proto, packs }
@@ -89,7 +109,7 @@ async function runBranch(br) {
 async function checkBranch(res) {
   if (!res) return null
   const check = await agent(
-    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}\n\nЩО БАЧИВ РЕЖИСЕР (з цим звір його вказівки):\nМЕТА СЦЕНИ: ${S.goal}\nСИТУАЦІЯ: ${S.situation}\nФАКТИ СЦЕНИ: ${S.facts || '(не задано)'}\nЩО МОЖЕ СТАТИСЯ: ${S.events || '(переліку немає)'}`,
+    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}\n\nЩО БАЧИВ РЕЖИСЕР:\nМЕТА СЦЕНИ: ${S.goal}\nСИТУАЦІЯ: ${S.situation}\nФАКТИ СЦЕНИ: ${S.facts || '(не задано)'}\nЩО МОЖЕ СТАТИСЯ:\n${eventsText(new Set())}\n\nПодії в протоколі — тексти автора, які скрипт розіслав сам: частину «усім» отримали всі, частину «лише …» — лише названий. Перевір, чи герой не відповідає на частину «лише …», якої не отримав.`,
     { agentType: 'ukrainian-fiction:dialogue-knowledge-checker', label: `${res.id}: перевірка знань`, phase: 'Перевірка знань' })
   return { ...res, knowledgeCheck: check }
 }
