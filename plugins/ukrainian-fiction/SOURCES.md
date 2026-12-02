@@ -31,7 +31,7 @@
   [fiction-workshop/references/continuity-tracking.md](https://github.com/rhavekost/author-toolkit/blob/b782870/skills/fiction-workshop/references/continuity-tracking.md) —
   категорії безперервності (знання, тіло й речі, час, правила світу), «хто
   кому що сказав», обидва місця розбіжності з главами й наслідки далі
-  (`continuity/SKILL.md`, Б1–Б6).
+  (`continuity/SKILL.md`, Б1–Б6, Б13).
 - chinese-novelist-skill, MIT:
   [phase2-planning.md](https://github.com/penglonghuang/chinese-novelist-skill/blob/6a64a04/references/flows/phase2-planning.md),
   [phase3-writing.md](https://github.com/penglonghuang/chinese-novelist-skill/blob/6a64a04/references/flows/phase3-writing.md) —
