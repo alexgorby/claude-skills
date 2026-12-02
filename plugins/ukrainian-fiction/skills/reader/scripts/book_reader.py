@@ -15,7 +15,15 @@ Commands:
   take    --work DIR --answer FILE --label N [--final]
                                           keep the raw answer, cut the blocks
                                           "### Щоденник" and "### Що несу далі"
-                                          into the diary, "### Відмітки" aside
+                                          into the diary, "### Відмітки" aside;
+                                          an indent shared by every line (the
+                                          delivery frame of the environment) is
+                                          removed first, the answer as received
+                                          is kept in raw/answer-<N>.received.md;
+                                          a heading "#### Запис після глави N"
+                                          written by the reader at the top of
+                                          the diary block is not kept, because
+                                          task adds its own
   verify  --work DIR [--report FILE]      check that every diary entry stands
                                           byte for byte in its raw answer, in
                                           every later task and in the report
@@ -43,6 +51,7 @@ import glob
 import os
 import re
 import sys
+import textwrap
 
 MARKS = "### Відмітки"
 DIARY = "### Щоденник"
@@ -163,8 +172,15 @@ def blocks(answer):
     return found
 
 
+ENTRY_HEAD = re.compile(r"\A\s*#{1,6}\s*Запис після глави[^\n]*\n+")
+
+
 def cmd_take(a):
-    answer = read(a.answer)
+    received = read(a.answer)
+    answer = textwrap.dedent(received)
+    if answer != received:
+        write(os.path.join(a.work, "raw", f"answer-{a.label}.received.md"), received)
+        log_cut(a.work, f"відповідь {a.label}", ["спільний відступ рядків знято"])
     write(os.path.join(a.work, "raw", f"answer-{a.label}.md"), answer)
     b = blocks(answer)
     need = [MARKS, DIARY] + ([BOOK] if a.final else [CARRY])
@@ -175,6 +191,9 @@ def cmd_take(a):
         sys.stderr.write("немає блоків: " + ", ".join(missing) + " — нічого не вирізано\n")
         sys.exit(2)
     write(os.path.join(a.work, "marks", f"marks-{a.label}.md"), b[MARKS])
+    if DIARY in b and ENTRY_HEAD.match(b[DIARY]):
+        b[DIARY] = ENTRY_HEAD.sub("", b[DIARY], count=1)
+        log_cut(a.work, f"відповідь {a.label}", ["заголовок запису від читача"])
     if DIARY in b and not a.whole:
         write(os.path.join(a.work, "diary", f"entry-{a.label}.md"), b[DIARY])
     if CARRY in b and not a.final:
