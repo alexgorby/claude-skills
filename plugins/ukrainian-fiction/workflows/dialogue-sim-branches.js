@@ -25,7 +25,9 @@ export const meta = {
 //
 // Режисер не пише вказівок: він повертає ДАЛІ, номер події з переліку чи КІНЕЦЬ.
 // Текст події скрипт бере з брифу й сам розсилає: частину `all` — усім героям,
-// частину `only` — лише названому. Кожна подія — один раз.
+// частину `only` — лише названому. Кожна подія — один раз; подію, на яку
+// до межі ходів відповісти встигне не кожен герой, скрипт не приймає.
+// Контролер знань отримує і стан знань, і пакети героїв (рядки «Тиск» теж знання).
 
 const LINE = {
   type: 'object',
@@ -84,12 +86,13 @@ async function runBranch(br) {
     const facts = (S.facts ? `\n\nФАКТИ СЦЕНИ:\n${S.facts}` : '')
       + `\n\nЩО МОЖЕ СТАТИСЯ (номери подій):\n${eventsText(used)}`
     const d = await agent(
-      `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}.`}\n\nПоверни рішення в полях decision, event, text.`,
+      `МЕТА СЦЕНИ: ${S.goal}\n\nСИТУАЦІЯ: ${S.situation}${facts}${goals}\n\nПРОТОКОЛ ДОСІ:\n${protoText(proto)}\n\nХІД: ${t} з ${MAX}${t === MAX ? '. Це останній хід: рішення — лише КІНЕЦЬ.' : `, лишилось ходів: ${MAX - t}.${MAX - t < order.length ? ' Подій більше не приймають: не кожен герой встигне на неї відповісти.' : ''}`}\n\nПоверни рішення в полях decision, event, text.`,
       { agentType: 'ukrainian-fiction:dialogue-director', schema: DECISION, label: `${br.id}: режисер після ходу ${t}`, phase: 'Гілки' })
     if (!d) continue
     if (d.decision === 'КІНЕЦЬ' && t < MAX && /меж|практично|майже/i.test(d.text || '')) { log(`${br.id} · хід ${t} · КІНЕЦЬ «${d.text}» до межі — не прийнято`); continue }
     if (d.decision === 'КІНЕЦЬ') { end = d.text; break }
-    if (d.decision === 'ПОДІЯ' && t < MAX) {
+    if (d.decision === 'ПОДІЯ' && MAX - t < order.length) { log(`${br.id} · хід ${t} · подія ${d.event} не прийнята: до межі менше ходів, ніж героїв`); continue }
+    if (d.decision === 'ПОДІЯ') {
       const n = Number(d.event)
       const e = EVENTS[n - 1]
       if (!e || used.has(n)) { log(`${br.id} · хід ${t} · подія ${n} не прийнята (немає чи вже була)`); continue }
@@ -109,7 +112,7 @@ async function runBranch(br) {
 async function checkBranch(res) {
   if (!res) return null
   const check = await agent(
-    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}\n\nЩО БАЧИВ РЕЖИСЕР:\nМЕТА СЦЕНИ: ${S.goal}\nСИТУАЦІЯ: ${S.situation}\nФАКТИ СЦЕНИ: ${S.facts || '(не задано)'}\nЩО МОЖЕ СТАТИСЯ:\n${eventsText(new Set())}\n\nПодії в протоколі — тексти автора, які скрипт розіслав сам: частину «усім» отримали всі, частину «лише …» — лише названий. Перевір, чи герой не відповідає на частину «лише …», якої не отримав.`,
+    `ПРОТОКОЛ ГІЛКИ ${res.id} (${res.label}):\n${protoText(res.protocol)}\n\nСТАН ЗНАНЬ:\n${S.knowledge || '(окремо не задано — див. пакети героїв)'}\n\nПАКЕТИ ГЕРОЇВ (голос, знання, тиск: що на героя тисне, він теж знає; прихована мета — для звірки поведінки):\n${Object.entries(res.packs).map(([n, p]) => `${n}: ${p}`).join('\n\n')}\n\nЩО БАЧИВ РЕЖИСЕР:\nМЕТА СЦЕНИ: ${S.goal}\nСИТУАЦІЯ: ${S.situation}\nФАКТИ СЦЕНИ: ${S.facts || '(не задано)'}\nЩО МОЖЕ СТАТИСЯ:\n${eventsText(new Set())}\n\nПодії в протоколі — тексти автора, які скрипт розіслав сам: частину «усім» отримали всі, частину «лише …» — лише названий. Перевір, чи герой не відповідає на частину «лише …», якої не отримав.`,
     { agentType: 'ukrainian-fiction:dialogue-knowledge-checker', label: `${res.id}: перевірка знань`, phase: 'Перевірка знань' })
   return { ...res, knowledgeCheck: check }
 }
