@@ -143,7 +143,7 @@ LAMP переписує окремі фрагменти тексту. Чи ст�
 | `write` | `Стадії: вхід (write/SKILL, profile, профіль книги, канон голосу, словник, еталонні уривки, кінець попередньої глави) · письмо (language, sentence, dialogue, orthography) · самоперевірка (final-pass А5, чек-лист)` |
 | `ideas` | `Стадії: вхід (ideas/SKILL, profile, профіль книги, <прочитані слоти>) · режим: ідеї плюс діалог (запит / профіль / типовий) · ідеї (scene-chapter) · текст не змінювався` |
 | `scene` | `Стадії: вхід (scene/SKILL, profile, профіль книги, канон голосу, словник) · будова (scene-chapter, findings А3) · текст не змінювався` |
-| `audit` | `Стадії: вхід (audit/SKILL, profile, профіль книги, канон голосу, словник) · аудит (audit А1–А2, findings А3, scene-chapter, dialogue, sentence, language, orthography) · текст не змінювався` |
+| `audit` | `Стадії: вхід (audit/SKILL, profile, профіль книги, канон голосу, словник) · аудит (audit А1–А2, findings А3, scene-chapter, dialogue, sentence, language, orthography) · опора (Л14: fiction-anchor-reader; вікна: scripts/anchor_windows.py) · текст не змінювався` |
 | `audit`, чистка | `Стадії: вхід (…, еталонні уривки) · аудит (audit А1–А2, findings А3, …) · чистка — письмо (language, calques, orthography, sentence) · самоперевірка (final-pass А5, чек-лист; findings А4, А7)` |
 | `audit`, повтори між главами | `Стадії: вхід (audit/SKILL, profile, профіль книги, <прочитані слоти>) · повтори між главами (audit А8; режим: том / глава з попередньою; глави <…>; кандидати: scripts/repeats.py / без скрипта; scene-chapter С19, findings А3, А7) · текст не змінювався` |
 | `audit`, правка за вердиктом | `Стадії: вхід (…) · аудит (audit А1–А2, findings А3, …) · правка за вердиктом — письмо (language, sentence, …; write/SKILL розд. 3, якщо змінено зміст) · самоперевірка (final-pass А5, чек-лист; findings А4, А7)` |
@@ -176,10 +176,11 @@ LAMP переписує окремі фрагменти тексту. Чи ст�
 |---|---|
 | `profile.md`, `findings.md` (А3, А4, А7), `final-pass.md` (А5), `language.md`, `calques.md`, `orthography.md`, `sentence.md`, `dialogue.md`, `scene-chapter.md`, `character-card.md` (Ч1–Ч8), `book-setup.md` (М1–М4), `templates/book-profile.md`, `templates/character-card.md`, `templates/replica-prompt.md`, `templates/knowledge-state.md` | `shared/` |
 | `audit.md` (А1–А2, А8) | `skills/audit/references/` |
-| `repeats.py` — кандидати повторів між главами (А8) | `skills/audit/scripts/` |
+| `repeats.py` — кандидати повторів між главами (А8); `anchor_windows.py` — вікна для читача опори (Л14, А1) | `skills/audit/scripts/` |
 | `reader-test.md` (А6), `book-reading.md` (режим «книга») | `skills/reader/references/` |
 | `book_reader.py` — щоденник читача в режимі «книга»: зрізати службове з глав, зібрати завдання, вирізати записи дослівно, звірити | `skills/reader/scripts/` |
 | агент читацького тесту | `agents/fiction-reader.md` |
+| агент-читач опори з вузьким вікном (Л14) | `agents/fiction-anchor-reader.md` |
 | `scene-brief.md` — шаблон брифу симуляції діалогу | `skills/dialogue/templates/` |
 | агенти симуляції діалогу: персонаж, режисер, контролер знань | `agents/dialogue-character.md`, `agents/dialogue-director.md`, `agents/dialogue-knowledge-checker.md` |
 | воркфлоу гілок симуляції діалогу (режим «варіації») | `workflows/dialogue-sim-branches.js` |
@@ -209,7 +210,8 @@ skills/
   ideas/             SKILL.md — ідеї сцен і поворотів, три режими
   audit/             SKILL.md · references/audit.md — аудит А1–А2: режим,
                      порядок рівнів; повтори між главами А8 ·
-                     scripts/repeats.py — кандидати повторів
+                     scripts/repeats.py — кандидати повторів ·
+                     scripts/anchor_windows.py — вікна читача опори Л14
   reader/            SKILL.md · references/reader-test.md — читацький тест А6 ·
                      references/book-reading.md — режим «книга» ·
                      scripts/book_reader.py — щоденник читача
@@ -226,11 +228,11 @@ shared/
   findings.md        таблиця знахідок А3, тести правки А4, самостійність
                      правки А7
   final-pass.md      фінальний прохід А5 і чек-лист
-  language.md        мова: Л1–Л13 — віддієслівні іменники, пасив, порожні
+  language.md        мова: Л1–Л14 — віддієслівні іменники, пасив, порожні
                      звороти, «слугує» замість «є», трійки, родові ланцюги,
                      обгортки-абстракції, слова-фільтри, пишномовність,
                      живий розмовний регістр, залишки чату, дієприслівник
-                     і підмет, канцелярит в оповіді
+                     і підмет, канцелярит в оповіді, опора поруч
   calques.md         кальки з російської й англійської, діагностика К1–К4
   orthography.md     правопис, милозвучність і пунктуація діалогу О1–О9
                      за Українським правописом, з параграфами
@@ -251,6 +253,8 @@ shared/
     knowledge-state.md шаблон стану знань героя
 agents/
   fiction-reader.md  свіжий читач для читацького тесту й холодного читання книги
+  fiction-anchor-reader.md
+                     читач із вузьким вікном для Л14 «Опора поруч» в аудиті
   dialogue-character.md, dialogue-director.md, dialogue-knowledge-checker.md
                      персонаж, режисер і контролер знань симуляції діалогу
 workflows/
