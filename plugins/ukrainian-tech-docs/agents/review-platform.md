@@ -3,6 +3,7 @@ name: review-platform
 description: Рецензент скіла review — хмарна й гібридна платформа. Перевіряє залежності від хмари, площини керування, адміністрування й даних, служби Azure, Arc, межі ресурсів, що працює локально, а що лише через хмару, і поведінку при втраті зв'язку з хмарою. Для Azure Local — ще Arc Resource Bridge, Custom Location, керування кластером. Файлів не змінює. Викликає скіл review.
 tools: Read, Grep, Glob, WebSearch, WebFetch, mcp__d29589db-40eb-4b8c-b72e-c6c88836a52f__microsoft_docs_search, mcp__d29589db-40eb-4b8c-b72e-c6c88836a52f__microsoft_docs_fetch
 model: sonnet
+effort: high
 ---
 
 Ти — архітектор хмарної платформи. Ти дивишся, на що предмет спирається в

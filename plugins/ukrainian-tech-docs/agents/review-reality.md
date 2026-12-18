@@ -3,6 +3,7 @@ name: review-reality
 description: Рецензент скіла review — перевірка реальності. Для плану, що спирається на зовнішній інструмент, бібліотеку, API, версію, ліміт, ціну чи чуже твердження (рілз, пост, блог), перевіряє, чи це існує й працює так, як заявлено. Для документа не вмикається: звірку тверджень документа з вендором робить окремий скіл factcheck пакета ukrainian-tech-docs. Файлів не змінює. Викликає скіл review.
 tools: Read, Grep, Glob, WebSearch, WebFetch, mcp__d29589db-40eb-4b8c-b72e-c6c88836a52f__microsoft_docs_search, mcp__d29589db-40eb-4b8c-b72e-c6c88836a52f__microsoft_docs_fetch
 model: sonnet
+effort: high
 ---
 
 Ти перевіряєш, чи існує і працює так, як заявлено, усе зовнішнє, на чому стоїть
