@@ -13,7 +13,10 @@
 #                invisible characters (U+200B, U+200D, U+2060, U+FEFF past the start,
 #                U+00AD) and Latin homoglyphs inside a Cyrillic word
 #                (language.md 1.13; export.md, розд. 0)
-#   Shared      (not run by default; the packages are independent since 2026-11-14 and
+#   Description  SKILL.md description over the 1024-character limit of the Agent Skills
+#                spec, or with less than $descriptionMargin characters left: a signal after
+#                an edit, not a target for writing (https://agentskills.io/specification)
+#   Shared     (not run by default; the packages are independent since 2026-11-14 and
 #               the registry docs/shared-signs.md was removed) signs shared by both packages: each point
 #                exists and carries every form marker. Repo-wide, ignores -Path;
 #                runs only with -Check Shared
@@ -26,8 +29,8 @@
 # Exit code 1 when anything is found.
 param(
     [string[]]$Path = @('docs', 'plugins', 'tests', 'README.md', 'README.en.md', 'MAINTAINING.md'),
-    [ValidateSet('Url', 'Placeholder', 'Euphony', 'Label', 'Opening', 'Artifact', 'Shared')]
-    [string[]]$Check = @('Url', 'Placeholder', 'Euphony', 'Label', 'Opening', 'Artifact'),
+    [ValidateSet('Url', 'Placeholder', 'Euphony', 'Label', 'Opening', 'Artifact', 'Description', 'Shared')]
+    [string[]]$Check = @('Url', 'Placeholder', 'Euphony', 'Label', 'Opening', 'Artifact', 'Description'),
     [switch]$Online
 )
 if ($PSBoundParameters.ContainsKey('Path') -and -not $PSBoundParameters.ContainsKey('Check')) {
@@ -251,6 +254,34 @@ function Test-Artifact($file, [string[]]$lines) {
     }
 }
 
+# ---------- skill description length ----------
+
+$descriptionLimit = 1024
+$descriptionMargin = 24
+
+# Length of the frontmatter description of a SKILL.md: block scalars and
+# continuation lines are joined, whitespace runs count as one space, quotes dropped.
+function Test-Description($file, [string[]]$lines) {
+    if ($file -notmatch '(^|/)SKILL\.md$' -or $lines.Count -eq 0 -or $lines[0] -ne '---') { return }
+    $end = [Array]::IndexOf($lines, '---', 1)
+    if ($end -lt 0) { return }
+    $at = -1; $parts = @()
+    for ($i = 1; $i -lt $end; $i++) {
+        if ($at -lt 0) {
+            if ($lines[$i] -match '^description:\s*(.*)$') { $at = $i; $parts += $Matches[1] }
+        } elseif ($lines[$i] -match '^\S') { break }
+        else { $parts += $lines[$i] }
+    }
+    if ($at -lt 0) { return }
+    $text = (($parts -join ' ') -replace '^\s*[>|][-+]?\s*', '' -replace '\s+', ' ').Trim().Trim('"', "'")
+    $n = $text.Length
+    if ($n -gt $descriptionLimit) {
+        [pscustomobject]@{ Check = 'Description'; File = $file; Line = $at + 1; Text = "$n знаків"; Hint = "понад межу ${descriptionLimit}: опис не завантажиться" }
+    } elseif ($descriptionLimit - $n -lt $descriptionMargin) {
+        [pscustomobject]@{ Check = 'Description'; File = $file; Line = $at + 1; Text = "$n знаків"; Hint = "до межі ${descriptionLimit} лишилось $($descriptionLimit - $n): наступне доповнення опису в неї впреться" }
+    }
+}
+
 # ---------- shared signs ----------
 
 # Text of the section whose heading starts with $prefix, up to the next heading
@@ -372,6 +403,7 @@ $found = foreach ($f in $files) {
     if ('Label' -in $Check) { Test-Label $rel $blocks }
     if ('Opening' -in $Check) { Test-Opening $rel $blocks }
     if ('Artifact' -in $Check) { Test-Artifact $rel $lines }
+    if ('Description' -in $Check) { Test-Description $rel $lines }
 }
 if ('Url' -in $Check -and $Online) { $found = @($found) + @(Test-External) }
 if ('Shared' -in $Check) { $found = @($found) + @(Test-Shared) }
