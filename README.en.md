@@ -521,4 +521,4 @@ review, also the "Джерела" section of `skills/review/SKILL.md`) and in th
 
 ## Author
 
-[alexgorby](https://github.com/alexgorby). Maintenance notes (in Ukrainian): [MAINTAINING.md](MAINTAINING.md).
+[Oleksandr Horbatiuk](https://github.com/alexgorby). Maintenance notes (in Ukrainian): [MAINTAINING.md](MAINTAINING.md).

@@ -1,0 +1,22 @@
+{
+  "name": "ukrainian-fiction",
+  "description": "Пакет художньої прози українською: диспетчер і дев'ять скілів — письмо (мова без кальок і ШІ-кліше, правопис і милозвучність, речення й абзац, діалог), будова сцени й глави, ідеї сцен і поворотів, аудит і чистка готового тексту, читацький тест агентом-читачем, налаштування книги, картки героїв, безперервність між главами й каталоги світу, симуляція діалогу агентами-персонажами (лише Claude Code).",
+  "author": {
+    "name": "Oleksandr Horbatiuk",
+    "url": "https://github.com/alexgorby"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "ukrainian-fiction",
+    "shortDescription": "Художня проза українською",
+    "developerName": "Oleksandr Horbatiuk",
+    "category": "Productivity",
+    "brandColor": "#0057B7",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/composer-icon.png",
+    "defaultPrompt": [
+      "Перевір цю главу."
+    ],
+    "websiteURL": "https://github.com/alexgorby/claude-skills"
+  }
+}

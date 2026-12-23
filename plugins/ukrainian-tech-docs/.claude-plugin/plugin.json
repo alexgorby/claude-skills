@@ -2,7 +2,7 @@
   "name": "ukrainian-tech-docs",
   "description": "Пакет технічної документації українською: диспетчер і сім скілів — письмо (контракт, джерела, жанри HLD, LLD, ADR, ТЗ, runbook, постмортем, схема), перевірка мови й аудит, фактчекінг, вивантаження (.docx, .xlsx, .pdf, лист), планування, мультиагентна рецензія плану чи документа, карти PowerShell-скриптів; хук на мовний прохід перед вивантаженням.",
   "author": {
-    "name": "alexgorby",
+    "name": "Oleksandr Horbatiuk",
     "url": "https://github.com/alexgorby"
   },
   "repository": "https://github.com/alexgorby/claude-skills",

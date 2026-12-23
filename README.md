@@ -737,4 +737,4 @@ build.ps1                           збирає zip для ручного за�
 
 ## Автор
 
-[alexgorby](https://github.com/alexgorby). Супровід репозиторію — [MAINTAINING.md](MAINTAINING.md).
+[Oleksandr Horbatiuk](https://github.com/alexgorby). Супровід репозиторію — [MAINTAINING.md](MAINTAINING.md).
